@@ -94,11 +94,71 @@ class Appointments(Base):
     veterinarian: Mapped["Veterinarians"] = relationship("Veterinarians", back_populates="appointments")
 
 
+#  #Add to the bottom of page
+Base.metadata.drop_all(bind=engine)
+Base.metadata.create_all(bind=engine)
 
 
-#Create Session
+# #Create Session
 Session = sessionmaker(bind=engine)
 session = Session() 
 
- #Add to the bottom of page
-Base.metadata.create_all(bind=engine)
+
+
+
+
+
+# Database Population
+
+# Add sample data to demonstrate all relationship types:
+# - 3 Owners
+# - 6 Pets (dogs, cats, birds)
+# - 2 Veterinarians
+# - Appointments connecting them
+# - Demonstrate both many-to-one and many-to-many relationships
+
+# --- Owners ---
+owner1 = Owners(name="Nicholas Eaton", phone="336-555-0101", email="nicholas@example.com")
+owner2 = Owners(name="Maya Brown", phone="704-555-0199", email="maya.brown@example.com")
+owner3 = Owners(name="Sam Lee", phone="828-555-0166", email="sam.lee@example.com")
+
+# --- Pets ---
+pet1 = Pets(name="Rex", species="Dog", breed="German Shepherd", age=5, owner=owner1)
+pet2 = Pets(name="Mochi", species="Cat", breed="Siamese", age=3, owner=owner1)
+pet3 = Pets(name="Buddy", species="Dog", breed="Golden Retriever", age=2, owner=owner2)
+pet4 = Pets(name="Coco", species="Bird", breed="Cockatiel", age=1, owner=owner2)
+pet5 = Pets(name="Luna", species="Cat", breed="Maine Coon", age=4, owner=owner3)
+pet6 = Pets(name="Rocky", species="Dog", breed="Bulldog", age=6, owner=owner3)
+
+# --- Veterinarians ---
+vet1 = Veterinarians(name="Dr. Patel", specialization="General Medicine", email="patel@clinic.com")
+vet2 = Veterinarians(name="Dr. Hernandez", specialization="Surgery", email="hernandez@clinic.com")
+
+# --- Many-to-Many Relationships (Pets ↔ Veterinarians) ---
+# Each pet can have multiple vets, and each vet can treat multiple pets
+pet1.veterinarians.extend([vet1, vet2])  # Rex sees both vets
+pet2.veterinarians.append(vet1)          # Mochi sees Dr. Patel
+pet3.veterinarians.append(vet2)          # Buddy sees Dr. Hernandez
+pet4.veterinarians.append(vet1)          # Coco sees Dr. Patel
+pet5.veterinarians.extend([vet1, vet2])  # Luna sees both vets
+pet6.veterinarians.append(vet2)          # Rocky sees Dr. Hernandez
+
+# --- Appointments (Association Model) ---
+appt1 = Appointments(pet=pet1, veterinarian=vet1, notes="Annual checkup", status="Completed")
+appt2 = Appointments(pet=pet2, veterinarian=vet1, notes="Vaccination", status="Scheduled")
+appt3 = Appointments(pet=pet3, veterinarian=vet2, notes="Minor surgery follow-up", status="Completed")
+appt4 = Appointments(pet=pet4, veterinarian=vet1, notes="Wing trim and grooming", status="Scheduled")
+appt5 = Appointments(pet=pet5, veterinarian=vet2, notes="Dental cleaning", status="Scheduled")
+appt6 = Appointments(pet=pet6, veterinarian=vet2, notes="Checkup for arthritis", status="Completed")
+
+# --- Add All Records ---
+session.add_all([
+    owner1, owner2, owner3,
+    pet1, pet2, pet3, pet4, pet5, pet6,
+    vet1, vet2,
+    appt1, appt2, appt3, appt4, appt5, appt6
+])
+session.commit()
+
+
+
