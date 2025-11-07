@@ -4,7 +4,7 @@ from datetime import datetime
 
 
 # Database setup
-engine = create_engine('sqlite:///clinic.db', echo=True)
+engine = create_engine('sqlite:///clinic.db')
 Base = declarative_base()
 
 # Association Table – Simple many-to-many (Pets ↔ Veterinarians)
@@ -15,7 +15,7 @@ pet_veterinarian = Table(
     Column("veterinarian_id", Integer, ForeignKey("veterinarians.id"))
 )
 
-# Owner Model 
+# Owner Model (One-to-Many → Pets)
 class Owners(Base):
     __tablename__ = "owners"
 
@@ -28,7 +28,7 @@ class Owners(Base):
     pets: Mapped[list["Pets"]] = relationship("Pets", back_populates="owner")
 
 
-# Pet Model 
+# Pet Model (Belongs to one Owner, has many Vets and Appointments)
 class Pets(Base):
     __tablename__ = "pets"
 
@@ -56,7 +56,7 @@ class Pets(Base):
     )
 
  
-# Veterinarian Model
+# Veterinarian Model (Many-to-many with Pets + One-to-many Appointments)
 class Veterinarians(Base):
     __tablename__ = "veterinarians"
 
